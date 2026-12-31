@@ -45,17 +45,25 @@ wss.on('connection', ws => {
       if (rooms[m.room].size >= MAX) return send(ws, { t: 'error', msg: 'यह कमरा भरा है, दूसरा कमरा चुनें' });
       const id = 'p' + nextId++, name = clean(m.name, 16) || 'खिलाड़ी';
       ws.id = id; ws.room = m.room;
-      const me = { ws, name, x: 0, z: 0, h: 0 };
-      send(ws, { t: 'welcome', id, room: m.room, players: [...rooms[m.room]].map(([pid, p]) => ({ id: pid, name: p.name, x: p.x, z: p.z, h: p.h })) });
+      const me = { ws, name, x: 0, z: 0, h: 0, car: null, pax: [], ride: null };
+      send(ws, { t: 'welcome', id, room: m.room, players: [...rooms[m.room]].map(([pid, p]) => ({ id: pid, name: p.name, x: p.x, z: p.z, h: p.h, car: p.car, pax: p.pax, ride: p.ride })) });
       rooms[m.room].set(id, me);
       each(m.room, (p) => send(p.ws, { t: 'join', id, name }), id);
       return;
     }
     if (!ws.room) return;
     const me = rooms[ws.room].get(ws.id); if (!me) return;
+    if (m.t === 'ride_invite' || m.t === 'ride_accept' || m.t === 'ride_off') {
+      const target = rooms[ws.room].get(m.to);
+      if (target) send(target.ws, { t: m.t, from: ws.id, fromName: me.name });
+      return;
+    }
     if (m.t === 'pos') {
       me.x = +m.x || 0; me.z = +m.z || 0; me.h = +m.h || 0;
-      each(ws.room, p => send(p.ws, { t: 'pos', id: ws.id, x: me.x, z: me.z, h: me.h }), ws.id);
+      me.car = m.car && typeof m.car === 'object' ? { x: +m.car.x || 0, y: +m.car.y || 0, z: +m.car.z || 0, h: +m.car.h || 0 } : null;
+      me.pax = Array.isArray(m.pax) ? m.pax.filter(v => typeof v === 'string').slice(0, 4) : [];
+      me.ride = typeof m.ride === 'string' ? m.ride : null;
+      each(ws.room, p => send(p.ws, { t: 'pos', id: ws.id, x: me.x, z: me.z, h: me.h, car: me.car, pax: me.pax, ride: me.ride }), ws.id);
     } else if (m.t === 'chat') {
       const text = clean(m.text, 120); if (!text) return;
       each(ws.room, p => send(p.ws, { t: 'chat', id: ws.id, name: me.name, text }));
