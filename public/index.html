@@ -14,28 +14,28 @@ button:disabled{opacity:.45}
 /* ऊपर की पट्टी: मेन्यू, कार्ड, आँकड़े, नक्शा */
 #top{position:fixed;top:8px;left:8px;right:8px;display:flex;gap:8px;align-items:flex-start;pointer-events:none;z-index:3}
 #top>*{pointer-events:auto}
-#menub{width:46px;height:46px;padding:0;font-size:22px;line-height:1;background:rgba(8,14,28,.8);color:#fff;flex:none}
-#card{padding:6px 12px;min-width:150px;max-width:230px;line-height:1.35}
+#menub{order:1;width:44px;height:44px;padding:0;font-size:20px;line-height:1;background:rgba(8,14,28,.8);color:#fff;flex:none;border:1px solid #fff5;margin-top:2px}
+#card{order:3;padding:6px 12px;min-width:150px;max-width:230px;line-height:1.35;border:1px solid #fff3}
 #hrole{font-weight:700;color:#fde047;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hwhen{font-size:11px;color:#cbd5e1}
 .batt{font-size:11px;color:#86efac;margin-top:2px}
-#chips{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap}
-.chip{padding:5px 10px;min-width:82px;text-align:center;background:rgba(8,14,28,.72);border-radius:12px}
+#chips{order:2;display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap}
+.chip{padding:6px 12px;min-width:92px;text-align:center;background:linear-gradient(180deg,rgba(15,23,42,.92),rgba(8,14,28,.8));border:1px solid #fff2;border-radius:12px;box-shadow:0 2px 8px #0006}
 .chip small{display:block;font-size:9px;color:#94a3b8}
 .chip b{font-size:14px}
 .mb{height:8px;margin-top:4px;background:#ffffff22;border-radius:4px;overflow:hidden}
 .mb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#22c55e,#fde047)}
-#mini{width:104px;height:104px;border-radius:50%;border:2px solid #fffa;cursor:pointer;flex:none}
-#goalpill{position:fixed;top:64px;left:60px;padding:4px 10px;font-size:12px;color:#fde047;z-index:2;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#mini{order:0;width:96px;height:96px;border-radius:50%;border:2px solid #fffc;box-shadow:0 2px 10px #0008;cursor:pointer;flex:none}
+#goalpill{position:fixed;top:112px;left:12px;padding:4px 10px;font-size:12px;color:#fde047;z-index:2;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 #arrow{display:inline-block;font-size:16px;margin-right:4px}
-#toast{position:fixed;top:112px;left:60px;right:120px;margin:auto;max-width:460px;padding:8px 12px;text-align:center;pointer-events:none;opacity:0;transition:opacity .3s;z-index:2}
+#toast{position:fixed;top:150px;left:12px;right:120px;margin:auto;max-width:460px;padding:8px 12px;text-align:center;pointer-events:none;opacity:0;transition:opacity .3s;z-index:2}
 /* चलने के लिए जॉयस्टिक (बाएँ नीचे) */
 #joy{position:fixed;left:16px;bottom:22px;width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid #fff5;touch-action:none;z-index:3}
 #nub{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:#fffd;pointer-events:none}
 /* कार्रवाई के बटन (बीच में नीचे) */
-#btns{position:fixed;left:176px;bottom:18px;display:flex;gap:8px;z-index:3}
-#act{width:180px;border-radius:999px;padding:13px 10px;background:#f97316}
-#carb,#jump{width:104px;border-radius:999px;padding:13px 8px;background:rgba(8,14,28,.8);color:#fff}
+#btns{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;display:flex;gap:10px;z-index:3;align-items:flex-end}
+#act{width:180px;border-radius:999px;padding:13px 10px;background:linear-gradient(180deg,#fb923c,#ea580c);color:#fff;box-shadow:0 3px 12px #0008}
+#carb,#jump{width:112px;border-radius:999px;padding:13px 8px;background:linear-gradient(180deg,rgba(30,41,59,.95),rgba(8,14,28,.9));color:#fff;border:1px solid #fff4;box-shadow:0 3px 12px #0008}
 #speed{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;font:700 20px system-ui;text-shadow:0 1px 4px #000;z-index:2}
 #countb{position:fixed;left:50%;transform:translateX(-50%);top:112px;display:none;white-space:nowrap;z-index:3}
 /* पैनल (संवाद) */
@@ -59,15 +59,25 @@ button:disabled{opacity:.45}
 #mapc{width:min(96vw,82vh);height:min(96vw,82vh);border-radius:12px}
 /* होम स्क्रीन */
 #home{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000;z-index:8;overflow:hidden}
-#hwrap{position:relative;width:min(100vw,calc(100vh * 2.306));aspect-ratio:2400/1041}
+#hwrap{position:relative;width:min(100vw,calc(100vh * 1.778));aspect-ratio:836/470}
 #hbg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
-.hot-play{position:absolute;left:72.7%;top:88.3%;width:18.2%;height:10.8%;background:transparent;border:0;border-radius:40px;cursor:pointer;color:transparent;font-size:0;padding:0;margin:0;-webkit-tap-highlight-color:transparent}
+.hot{position:absolute;background:transparent;border:0;border-radius:40px;cursor:pointer;color:transparent;font-size:0;padding:0;margin:0;-webkit-tap-highlight-color:transparent;width:auto}
+#hplay{left:65.2%;top:51.1%;width:29.3%;height:12.1%}
+#hnew{left:67%;top:63.8%;width:27%;height:9.6%}
+#hset{left:67%;top:74.9%;width:27%;height:8.5%}
+#hexit{left:67%;top:85.5%;width:27%;height:8.5%}
+#mpb{display:none}
 #hmenu{position:absolute;left:2%;bottom:2%;display:flex;gap:8px;flex-wrap:wrap}
 .pill{background:rgba(8,14,28,.82);color:#fff;border:1px solid #fff5;border-radius:999px;padding:8px 14px;font-size:14px;width:auto;margin:0;cursor:pointer}
 /* सीधा फ़ोन: घुमाने को कहें */
 #rot{display:none;position:fixed;inset:0;z-index:20;background:#0b1220;align-items:center;justify-content:center;text-align:center;font-size:18px;padding:24px;box-sizing:border-box}
 @media (orientation:portrait){#rot{display:flex}}
-#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0b1220;font-size:18px;z-index:9;text-align:center;padding:24px}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:#0b1220 url(img/loading_v6.jpg) center top/cover no-repeat;font-size:17px;z-index:9;text-align:center;padding:0 0 9vh;box-sizing:border-box}
+#load::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,#0b1220 92%)}
+#load>*{position:relative}
+#lbar{width:min(52vw,520px);height:14px;border-radius:8px;background:#ffffff26;border:2px solid #fff8;overflow:hidden}
+#lbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#16a34a,#84cc16,#facc15);transition:width .4s ease}
+#lpct{margin-top:6px;font-size:14px;color:#e2e8f0}
 </style>
 </head>
 <body>
@@ -105,18 +115,21 @@ button:disabled{opacity:.45}
 <div id="map"><div>शहर या जगह दबाएँ</div><canvas id="mapc"></canvas><button id="mapx">✖ बंद करें</button></div>
 <div id="home">
   <div id="hwrap">
-    <img id="hbg" src="img/home_bg.jpg" alt="जन नेता · Open World Election Game">
-    <button id="hplay" class="hot-play" aria-label="Play Now">Play Now</button>
-    <div id="hmenu">
-      <button id="hnew" class="pill" style="display:none">🆕 नया खेल</button>
-      <button id="mpb" class="pill">🌐 मल्टीप्लेयर</button>
-      <button id="hset" class="pill">⚙️ सेटिंग</button>
-      <button id="hexit" class="pill">🚪 बाहर</button>
-    </div>
+    <img id="hbg" src="img/home_v6.jpg" alt="Jan Netaji · Open World Election Game">
+    <button id="hplay" class="hot" aria-label="नया खेल शुरू करें">Play</button>
+    <button id="hnew" class="hot" aria-label="नया खेल, पुरानी प्रगति मिटेगी">New</button>
+    <button id="hset" class="hot" aria-label="सेटिंग">Settings</button>
+    <button id="hexit" class="hot" aria-label="बाहर निकलें">Exit</button>
+    <button id="mpb" aria-hidden="true" tabindex="-1">मल्टीप्लेयर</button>
   </div>
 </div>
 <div id="rot"><div>📱 फ़ोन को आड़ा (landscape) करें<br><small style="color:#94a3b8">गेम ऐसे ही खेला जाता है।</small></div></div>
-<div id="load">🇮🇳 3D दुनिया बन रही है…</div>
+<div id="load"><div id="ltxt">🇮🇳 3D दुनिया बन रही है…</div><div id="lbar"><i id="lfill"></i></div><div id="lpct">Loading… 0%</div></div>
+<script>
+(function(){var f=document.getElementById('lfill'),t=document.getElementById('lpct'),l=document.getElementById('load'),v=0;
+var iv=setInterval(function(){if(l.style.display==='none'){clearInterval(iv);return;}v=Math.min(92,v+(v<60?4:1.5));f.style.width=v+'%';t.textContent='Loading… '+Math.round(v)+'%';},400);
+new MutationObserver(function(){if(l.style.display==='none'){f.style.width='100%';t.textContent='Loading… 100%';}}).observe(l,{attributes:true,attributeFilter:['style']});})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>

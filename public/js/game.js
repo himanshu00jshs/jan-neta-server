@@ -567,7 +567,7 @@ const homeOn = () => $('home').style.display === 'flex';
 function showHome(hasSave) {
   save();
   $('hplay').textContent = hasSave ? '▶️ जारी रखें' : '▶️ नया खेल शुरू करें';
-  $('hnew').style.display = hasSave ? '' : 'none';
+  $('hnew').style.display = '';
   $('home').style.display = 'flex';
 }
 function playNow() {
