@@ -80,11 +80,29 @@ function mpChatPanel() {
     '<input id="mpmsg" maxlength="120" autocomplete="off" placeholder="कुछ लिखें…" style="width:100%;box-sizing:border-box;padding:7px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff">' +
     '<br><small>खिलाड़ी: ' + (MP.remote.size + 1) + ' / 12</small>', [
       ['💬 भेजें', () => mpChatSend()],
+      ['👥 खिलाड़ी और पार्टी', mpPlayersPanel],
       ['🚪 कमरे से बाहर', mpLeave]
     ], true);
   mpChatRefresh();
   const inp = $('mpmsg');
   if (inp) { inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); mpChatSend(); } }; inp.focus(); }
+}
+/* कमरे के खिलाड़ियों की सूची: दोस्त को अपनी पार्टी का सदस्य बनाएँ */
+function mpPlayersPanel() {
+  const rows = [...MP.remote.entries()].map(([id, r]) => {
+    const already = S.members.some(m => m.mp && m.n === r.name);
+    return ['🤝 ' + r.name + (already ? ' (पार्टी में है)' : ' को पार्टी में जोड़ें'), () => mpAddToParty(id), already || !S.party];
+  });
+  const head = S.party ? 'आपकी पार्टी: ' + S.party + ' · सदस्य: ' + S.members.length : 'पहले निर्वाचन आयोग में पार्टी बनाएँ, तब दोस्तों को जोड़ सकेंगे।';
+  panel('👥 कमरे के खिलाड़ी', head + '<br>' + (rows.length ? '' : '<small>कमरे में अभी और कोई नहीं।</small>'), rows.concat([['⬅️ चैट पर वापस', mpChatPanel]]), true);
+}
+function mpAddToParty(id) {
+  const r = MP.remote.get(id); if (!r) return;
+  if (!S.party) { say('पहले पार्टी बनाएँ।'); return; }
+  if (S.members.some(m => m.mp && m.n === r.name)) { say(r.name + ' पहले से सदस्य हैं।'); return; }
+  S.members.push({ n: r.name, c: 6, post: null, pc: null, mp: 1 });
+  save(); say(r.name + ' आपकी पार्टी में शामिल हो गए! सदस्य: ' + S.members.length);
+  mpPlayersPanel();
 }
 function mpChatRefresh() {
   const log = $('mplog'); if (!log) return;
