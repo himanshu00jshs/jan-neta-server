@@ -1,0 +1,71 @@
+'use strict';
+/* जन नेता · मल्टीप्लेयर सर्वर: 3 अलग खेल-कमरे (room-1, room-2, room-3).
+   हर कमरे में अधिकतम 12 खिलाड़ी। खिलाड़ी अपनी जगह भेजते हैं, सर्वर उसे उसी कमरे में बाँटता है। */
+const http = require('http');
+const { WebSocketServer } = require('ws');
+
+const PORT = process.env.PORT || 8787;
+const ROOMS = ['room-1', 'room-2', 'room-3'];
+const MAX = 12;
+const rooms = Object.fromEntries(ROOMS.map(r => [r, new Map()])); /* roomId -> Map(id -> {ws, name, x, z, h}) */
+let nextId = 1;
+
+const send = (ws, msg) => { if (ws.readyState === 1) ws.send(JSON.stringify(msg)); };
+const each = (room, fn, except) => { for (const [id, p] of rooms[room]) if (id !== except) fn(p, id); };
+const roomList = () => ROOMS.map(r => ({ id: r, count: rooms[r].size, max: MAX }));
+const clean = (s, n) => String(s || '').replace(/[<>&"']/g, '').slice(0, n);
+
+const server = http.createServer((req, res) => {
+  if (req.url === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
+  if (req.url === '/rooms') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(roomList())); }
+  res.writeHead(404); res.end('not found');
+});
+const wss = new WebSocketServer({ server });
+
+wss.on('connection', ws => {
+  ws.id = null; ws.room = null; ws.alive = true;
+  ws.on('pong', () => { ws.alive = true; });
+  send(ws, { t: 'rooms', rooms: roomList() });
+
+  ws.on('message', raw => {
+    let m; try { m = JSON.parse(raw); } catch (e) { return; }
+    if (m.t === 'list') return send(ws, { t: 'rooms', rooms: roomList() });
+    if (m.t === 'join') {
+      if (ws.room) return;
+      if (!rooms[m.room]) return send(ws, { t: 'error', msg: 'ऐसा कमरा नहीं है' });
+      if (rooms[m.room].size >= MAX) return send(ws, { t: 'error', msg: 'यह कमरा भरा है, दूसरा कमरा चुनें' });
+      const id = 'p' + nextId++, name = clean(m.name, 16) || 'खिलाड़ी';
+      ws.id = id; ws.room = m.room;
+      const me = { ws, name, x: 0, z: 0, h: 0 };
+      send(ws, { t: 'welcome', id, room: m.room, players: [...rooms[m.room]].map(([pid, p]) => ({ id: pid, name: p.name, x: p.x, z: p.z, h: p.h })) });
+      rooms[m.room].set(id, me);
+      each(m.room, (p) => send(p.ws, { t: 'join', id, name }), id);
+      return;
+    }
+    if (!ws.room) return;
+    const me = rooms[ws.room].get(ws.id); if (!me) return;
+    if (m.t === 'pos') {
+      me.x = +m.x || 0; me.z = +m.z || 0; me.h = +m.h || 0;
+      each(ws.room, p => send(p.ws, { t: 'pos', id: ws.id, x: me.x, z: me.z, h: me.h }), ws.id);
+    } else if (m.t === 'chat') {
+      const text = clean(m.text, 120); if (!text) return;
+      each(ws.room, p => send(p.ws, { t: 'chat', id: ws.id, name: me.name, text }));
+    }
+  });
+
+  ws.on('close', () => {
+    if (!ws.room) return;
+    rooms[ws.room].delete(ws.id);
+    each(ws.room, p => send(p.ws, { t: 'leave', id: ws.id }));
+  });
+});
+
+/* बेकार (टूटे) कनेक्शन हटाएँ */
+setInterval(() => {
+  for (const ws of wss.clients) {
+    if (!ws.alive) { ws.terminate(); continue; }
+    ws.alive = false; ws.ping();
+  }
+}, 25000).unref();
+
+server.listen(PORT, () => console.log('जन नेता सर्वर चालू: पोर्ट ' + PORT + ', कमरे: ' + ROOMS.join(', ')));
