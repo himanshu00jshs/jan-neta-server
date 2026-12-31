@@ -16,6 +16,7 @@ const roomList = () => ROOMS.map(r => ({ id: r, count: rooms[r].size, max: MAX }
 const clean = (s, n) => String(s || '').replace(/[<>&"']/g, '').slice(0, n);
 
 const server = http.createServer((req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*'); /* गेम दूसरे डोमेन से कमरों की सूची पढ़ता है */
   if (req.url === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
   if (req.url === '/rooms') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(roomList())); }
   res.writeHead(404); res.end('not found');
