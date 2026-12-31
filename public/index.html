@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Jan Neta: Open World Election Game</title>
+<meta name="claude:search" content="Jan Neta is a 3D open world election game in Hindi set on a stylised map of India, starting in a detailed Jaipur with its pink bazaars, Hawa Mahal and Amber Fort. The player walks and drives with simple physics, forms a fictional party, campaigns for 543 Lok Sabha seats, becomes Prime Minister and builds public projects.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1220;color:#fff;font:14px "Noto Sans Devanagari",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#c{display:block;touch-action:none}
+button{font:600 14px "Noto Sans Devanagari",system-ui,sans-serif;border:0;border-radius:12px;padding:11px 10px;background:#f97316;color:#111}
+button:disabled{opacity:.45}
+.glass{background:rgba(8,14,28,.72);border-radius:14px;backdrop-filter:blur(3px)}
+/* ऊपर की पट्टी: मेन्यू, कार्ड, आँकड़े, नक्शा */
+#top{position:fixed;top:8px;left:8px;right:8px;display:flex;gap:8px;align-items:flex-start;pointer-events:none;z-index:3}
+#top>*{pointer-events:auto}
+#menub{width:46px;height:46px;padding:0;font-size:22px;line-height:1;background:rgba(8,14,28,.8);color:#fff;flex:none}
+#card{padding:6px 12px;min-width:150px;max-width:230px;line-height:1.35}
+#hrole{font-weight:700;color:#fde047;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hwhen{font-size:11px;color:#cbd5e1}
+.batt{font-size:11px;color:#86efac;margin-top:2px}
+#chips{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap}
+.chip{padding:5px 10px;min-width:82px;text-align:center;background:rgba(8,14,28,.72);border-radius:12px}
+.chip small{display:block;font-size:9px;color:#94a3b8}
+.chip b{font-size:14px}
+.mb{height:8px;margin-top:4px;background:#ffffff22;border-radius:4px;overflow:hidden}
+.mb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#22c55e,#fde047)}
+#mini{width:104px;height:104px;border-radius:50%;border:2px solid #fffa;cursor:pointer;flex:none}
+#goalpill{position:fixed;top:64px;left:60px;padding:4px 10px;font-size:12px;color:#fde047;z-index:2;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#arrow{display:inline-block;font-size:16px;margin-right:4px}
+#toast{position:fixed;top:112px;left:60px;right:120px;margin:auto;max-width:460px;padding:8px 12px;text-align:center;pointer-events:none;opacity:0;transition:opacity .3s;z-index:2}
+/* चलने के लिए जॉयस्टिक (बाएँ नीचे) */
+#joy{position:fixed;left:16px;bottom:22px;width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid #fff5;touch-action:none;z-index:3}
+#nub{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:#fffd;pointer-events:none}
+/* कार्रवाई के बटन (बीच में नीचे) */
+#btns{position:fixed;left:176px;bottom:18px;display:flex;gap:8px;z-index:3}
+#act{width:180px;border-radius:999px;padding:13px 10px;background:#f97316}
+#carb,#jump{width:104px;border-radius:999px;padding:13px 8px;background:rgba(8,14,28,.8);color:#fff}
+#speed{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;font:700 20px system-ui;text-shadow:0 1px 4px #000;z-index:2}
+#countb{position:fixed;left:50%;transform:translateX(-50%);top:112px;display:none;white-space:nowrap;z-index:3}
+/* पैनल (संवाद) */
+#panel{position:fixed;left:8px;right:8px;bottom:8px;max-height:80%;overflow:auto;z-index:9 !important;background:#fffdf8;color:#111;border-radius:16px;padding:14px;display:none;touch-action:pan-y;max-width:520px;margin:auto;box-shadow:0 8px 40px #0008;line-height:1.5;z-index:5}
+#panel h3{margin:0 0 6px}
+#panel button{display:block;width:100%;margin-top:8px;text-align:left}
+#panel button.sec{background:#e5e7eb;color:#111}
+#panel input,#panel select{font:16px system-ui;padding:6px;margin:2px 0;border:1px solid #aaa;border-radius:8px;user-select:text;-webkit-user-select:text;width:110px}
+#panel table td,#panel table th{padding:2px 4px;text-align:left}
+.bn{display:flex;justify-content:space-between;margin-top:6px}
+.bar{position:relative;height:10px;background:#e5e7eb;border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%}
+.bar u{position:absolute;left:50.1%;top:0;width:2px;height:100%;background:#111}
+/* ☰ साइड मेन्यू */
+#side{position:fixed;top:0;left:0;bottom:0;width:min(280px,62vw);padding:62px 12px 12px;display:flex;flex-direction:column;gap:8px;background:rgba(8,14,28,.95);transform:translateX(-105%);transition:transform .22s ease;z-index:7;border-radius:0 16px 16px 0;overflow:auto;box-sizing:border-box}
+#side.open{transform:none}
+#side button{width:100%;text-align:left;background:rgba(255,255,255,.1);color:#fff}
+#side button.hot{background:#f97316;color:#111}
+#sidex{position:absolute;top:10px;right:10px;width:40px;height:40px;padding:0;background:#374151;color:#fff}
+#map{position:fixed;inset:0;background:#0b1220ee;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:6}
+#mapc{width:min(96vw,82vh);height:min(96vw,82vh);border-radius:12px}
+/* होम स्क्रीन */
+#home{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000;z-index:8;overflow:hidden}
+#hwrap{position:relative;width:min(100vw,calc(100vh * 2.306));aspect-ratio:2400/1041}
+#hbg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.hot-play{position:absolute;left:72.7%;top:88.3%;width:18.2%;height:10.8%;background:transparent;border:0;border-radius:40px;cursor:pointer;color:transparent;font-size:0;padding:0;margin:0;-webkit-tap-highlight-color:transparent}
+#hmenu{position:absolute;left:2%;bottom:2%;display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:rgba(8,14,28,.82);color:#fff;border:1px solid #fff5;border-radius:999px;padding:8px 14px;font-size:14px;width:auto;margin:0;cursor:pointer}
+/* सीधा फ़ोन: घुमाने को कहें */
+#rot{display:none;position:fixed;inset:0;z-index:20;background:#0b1220;align-items:center;justify-content:center;text-align:center;font-size:18px;padding:24px;box-sizing:border-box}
+@media (orientation:portrait){#rot{display:flex}}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0b1220;font-size:18px;z-index:9;text-align:center;padding:24px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="top">
+  <button id="menub" aria-label="मेन्यू">☰</button>
+  <div id="card" class="glass"><div id="hrole"></div><div id="hwhen"></div><div id="hbatt" class="batt"></div></div>
+  <div id="chips">
+    <div class="chip glass"><small>फ़ंड</small><b id="hcash"></b></div>
+    <div class="chip glass"><small>ऊर्जा</small><div class="mb"><i id="hen"></i></div></div>
+    <div class="chip glass"><small id="hsuplbl">समर्थन</small><b id="hsup"></b></div>
+  </div>
+  <canvas id="mini" width="220" height="220" aria-label="नक्शा खोलें"></canvas>
+</div>
+<div id="goalpill" class="glass"><span id="arrow">⬆</span><span id="goal"></span></div>
+<div id="toast" class="glass"></div>
+<button id="countb">📊 नतीजे देखें</button>
+<div id="joy"><div id="nub"></div></div>
+<div id="speed"></div>
+<div id="btns"><button id="act" disabled>पास कोई जगह नहीं</button><button id="carb">🚗 गाड़ी</button><button id="jump">⤴️ कूदें</button></div>
+<div id="panel"></div>
+<div id="side" class="glass">
+  <button id="sidex" aria-label="बंद करें">✖</button>
+  <button id="homeb" class="hot">🏠 होम पेज</button>
+  <button id="mapb">🗺️ नक्शा</button>
+  <button id="postb">🏛️ पद और सत्ता</button>
+  <button id="govb">🏗️ सरकारी काम</button>
+  <button id="mpsb">🌐 मल्टीप्लेयर</button>
+  <button id="settb">⚙️ सेटिंग और एडमिन</button>
+  <button id="camb">🎥 कैमरा बदलें</button>
+  <button id="mute">🔊 आवाज़</button>
+  <button id="gfxb">✨ ग्राफ़िक्स</button>
+  <button id="help">❓ कैसे खेलें</button>
+</div>
+<div id="map"><div>शहर या जगह दबाएँ</div><canvas id="mapc"></canvas><button id="mapx">✖ बंद करें</button></div>
+<div id="home">
+  <div id="hwrap">
+    <img id="hbg" src="img/home_bg.jpg" alt="जन नेता · Open World Election Game">
+    <button id="hplay" class="hot-play" aria-label="Play Now">Play Now</button>
+    <div id="hmenu">
+      <button id="hnew" class="pill" style="display:none">🆕 नया खेल</button>
+      <button id="mpb" class="pill">🌐 मल्टीप्लेयर</button>
+      <button id="hset" class="pill">⚙️ सेटिंग</button>
+      <button id="hexit" class="pill">🚪 बाहर</button>
+    </div>
+  </div>
+</div>
+<div id="rot"><div>📱 फ़ोन को आड़ा (landscape) करें<br><small style="color:#94a3b8">गेम ऐसे ही खेला जाता है।</small></div></div>
+<div id="load">🇮🇳 3D दुनिया बन रही है…</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="js/world.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/models.js"></script>
+<script src="js/jaipur.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="js/patrol.js"></script>
+<script src="js/controls.js"></script>
+<script src="js/life.js"></script>
+<script src="js/govt.js"></script>
+<script src="js/mp.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

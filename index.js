@@ -19,6 +19,14 @@ const server = http.createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*'); /* गेम दूसरे डोमेन से कमरों की सूची पढ़ता है */
   if (req.url === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
   if (req.url === '/rooms') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(roomList())); }
+  const pathOnly = decodeURIComponent(req.url.split('?')[0]);
+  const PUB = require('path').join(__dirname, 'public');
+  const file = require('path').normalize(require('path').join(PUB, pathOnly === '/' ? '/index.html' : pathOnly));
+  if (file.startsWith(PUB) && require('fs').existsSync(file) && require('fs').statSync(file).isFile()) {
+    const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.glb': 'model/gltf-binary', '.css': 'text/css' };
+    res.writeHead(200, { 'content-type': TYPES[require('path').extname(file)] || 'application/octet-stream', 'cache-control': 'public, max-age=300' });
+    return require('fs').createReadStream(file).pipe(res);
+  }
   res.writeHead(404); res.end('not found');
 });
 const wss = new WebSocketServer({ server });
