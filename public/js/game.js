@@ -398,6 +398,7 @@ const QNAMES = { ultra: 'अल्ट्रा', high: 'अच्छी', low: '
 $('postb').onclick = officePanel;
 $('govb').onclick = govtMenu;
 $('mpb').onclick = mpMenu;
+$('hmp').onclick = mpMenu;
 $('mpsb').onclick = mpMenu;
 /* असली बैटरी: ब्राउज़र की Battery API से स्तर और चार्ज होना */
 if (navigator.getBattery) navigator.getBattery().then(b => {

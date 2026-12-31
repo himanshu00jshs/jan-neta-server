@@ -15,9 +15,9 @@ function mpMenu() {
   const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 60000);
   fetch(MP_BASE + '/rooms', { signal: ac.signal, cache: 'no-store' }).then(r => { clearTimeout(tm); if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(rooms => {
     const name = localStorage.getItem('jn_mp_name') || 'खिलाड़ी ' + Math.floor(Math.random() * 900 + 100);
-    const rows = rooms.map(r => [r.id + ' · ' + r.count + '/' + r.max + ' खिलाड़ी', () => mpJoin(r.id, $('mpname') ? $('mpname').value : name), r.count >= r.max]);
+    const rows = rooms.map(r => [r.id + ' · ' + r.count + '/' + r.max + ' खिलाड़ी', () => { mpJoin(r.id, $('mpname') ? $('mpname').value : name); playNow(); }, r.count >= r.max]);
     panel('🌐 मल्टीप्लेयर · कमरा चुनें', '<input id="mpname" maxlength="16" value="' + name.replace(/"/g, '') + '" style="width:100%;box-sizing:border-box;padding:7px;border-radius:8px;border:1px solid #94a3b8">' +
-      '<br><small>फ़्री सर्वर कुछ देर बिना खिलाड़ी के सो जाता है, पहला कनेक्शन धीमा हो सकता है।</small>', rows.concat([['⬅️ वापस', close]]));
+      '<br><small>कमरा चुनते ही सीधे गेम खुलेगा। फ़्री सर्वर कुछ देर बिना खिलाड़ी के सो जाता है, पहला कनेक्शन धीमा हो सकता है।</small>', rows.concat([['⬅️ वापस', close]]));
   }).catch(() => panel('🌐 मल्टीप्लेयर', 'सर्वर से जुड़ नहीं पा रहे। एक मिनट रुककर "फिर कोशिश करें" दबाएँ। अगर फिर भी न खुले तो इंटरनेट जाँचें।', [['🔄 फिर कोशिश करें', mpMenu], ['⬅️ वापस', close]]));
 }
 
@@ -37,9 +37,9 @@ function mpOn(m) {
     MP.open = true; MP.id = m.id; MP.room = m.room;
     m.players.forEach(p => { mpAddRemote(p.id, p.name, p.x, p.z, p.h); mpSetState(p.id, p); });
     say('कमरा ' + m.room + ' में जुड़ गए। खिलाड़ी: ' + (MP.remote.size + 1));
-    mpChatPanel();
-  } else if (m.t === 'join') { mpAddRemote(m.id, m.name, 0, 0, 0); say(m.name + ' कमरे में आए।'); }
-  else if (m.t === 'leave') { mpRemoveRemote(m.id); }
+    mpBadge();
+  } else if (m.t === 'join') { mpAddRemote(m.id, m.name, 0, 0, 0); say(m.name + ' कमरे में आए।'); mpBadge(); }
+  else if (m.t === 'leave') { mpRemoveRemote(m.id); mpBadge(); }
   else if (m.t === 'pos') { const r = MP.remote.get(m.id); if (r) { r.tx = m.x; r.tz = m.z; r.th = m.h; mpSetState(m.id, m); } }
   else if (m.t === 'chat') { MP.chat = MP.chat.concat([[m.name, m.text]]).slice(-10); say(m.name + ': ' + m.text); mpChatRefresh(); }
   else if (m.t === 'ride_invite') { mpRideInvite(m); }
@@ -79,8 +79,15 @@ function mpCleanup() {
   MP.pax.clear(); MP.rideWith = null;
   MP.open = false; MP.room = null; MP.id = null;
   if (MP.ws) { try { MP.ws.close(); } catch (e) {} MP.ws = null; }
+  mpBadge();
 }
-function mpLeave() { mpCleanup(); say('मल्टीप्लेयर से बाहर निकल गए।'); close(); }
+function mpLeave() { mpCleanup(); mpBadge(); say('मल्टीप्लेयर से बाहर निकल गए।'); close(); }
+/* ऊपर दाएँ: कमरा और खिलाड़ी गिनती. दबाने पर चैट और खिलाड़ियों की सूची */
+function mpBadge() {
+  const b = $('mpbadge'); if (!b) return;
+  if (!MP.open) { b.style.display = 'none'; return; }
+  b.style.display = 'block'; b.textContent = '🌐 ' + MP.room + ' · ' + (MP.remote.size + 1) + '/12 खिलाड़ी';
+}
 
 /* कार में बैठे लोगों की आकृतियाँ: list[0] = ड्राइवर, बाक़ी सवारी. अपनी आकृति नहीं बनती. */
 function mpFigs(parent, map, list) {

@@ -67,6 +67,8 @@ button:disabled{opacity:.45}
 #hset{left:67%;top:74.9%;width:27%;height:8.5%}
 #hexit{left:67%;top:85.5%;width:27%;height:8.5%}
 #mpb{display:none}
+#hmp{position:absolute;left:14px;bottom:14px;z-index:2;font-size:15px;padding:10px 16px;background:rgba(8,14,28,.85);color:#fff;border:1px solid #fff6;border-radius:999px;cursor:pointer}
+#mpbadge{position:fixed;top:76px;right:12px;padding:5px 10px;font-size:12px;z-index:2;cursor:pointer;color:#bbf7d0;display:none;background:rgba(8,14,28,.82);border-radius:12px;border:1px solid #86efac55}
 #hmenu{position:absolute;left:2%;bottom:2%;display:flex;gap:8px;flex-wrap:wrap}
 .pill{background:rgba(8,14,28,.82);color:#fff;border:1px solid #fff5;border-radius:999px;padding:8px 14px;font-size:14px;width:auto;margin:0;cursor:pointer}
 /* सीधा फ़ोन: घुमाने को कहें */
@@ -121,8 +123,10 @@ button:disabled{opacity:.45}
     <button id="hset" class="hot" aria-label="सेटिंग">Settings</button>
     <button id="hexit" class="hot" aria-label="बाहर निकलें">Exit</button>
     <button id="mpb" aria-hidden="true" tabindex="-1">मल्टीप्लेयर</button>
+    <button id="hmp" aria-label="मल्टीप्लेयर">🌐 मल्टीप्लेयर</button>
   </div>
 </div>
+<div id="mpbadge" class="glass" onclick="mpChatPanel()"></div>
 <div id="rot"><div>📱 फ़ोन को आड़ा (landscape) करें<br><small style="color:#94a3b8">गेम ऐसे ही खेला जाता है।</small></div></div>
 <div id="load"><div id="ltxt">🇮🇳 3D दुनिया बन रही है…</div><div id="lbar"><i id="lfill"></i></div><div id="lpct">Loading… 0%</div></div>
 <script>
