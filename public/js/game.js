@@ -574,7 +574,6 @@ function showHome(hasSave) {
 function playNow() {
   if (!S.seen) { S.seen = true; setTimeout(help, 300); }
   try { const el = document.documentElement; Promise.resolve(el.requestFullscreen && el.requestFullscreen()).catch(() => {}); } catch (e) {}
-  try { Promise.resolve(screen.orientation && screen.orientation.lock('landscape')).catch(() => {}); } catch (e) {}
   $('home').style.display = 'none';
 }
 function newGame() { if (!confirm('पक्का? पुरानी सारी प्रगति मिट जाएगी।')) return; try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); }

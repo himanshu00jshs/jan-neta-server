@@ -84,6 +84,7 @@ function mpCleanup() {
 function mpLeave() { mpCleanup(); mpBadge(); say('मल्टीप्लेयर से बाहर निकल गए।'); close(); }
 /* ऊपर दाएँ: कमरा और खिलाड़ी गिनती. दबाने पर चैट और खिलाड़ियों की सूची */
 function mpBadge() {
+  mpChatBox();
   const b = $('mpbadge'); if (!b) return;
   if (!MP.open) { b.style.display = 'none'; return; }
   b.style.display = 'block'; b.textContent = '🌐 ' + MP.room + ' · ' + (MP.remote.size + 1) + '/12 खिलाड़ी';
@@ -163,7 +164,17 @@ function mpChatPanel() {
 }
 
 function mpRoomPanel() { mpChatPanel(); }
+/* नीचे बाएँ का छोटा चैट बॉक्स: आख़िरी दो संदेश */
+function chatTap() { if (MP.open) mpChatPanel(); else mpMenu(); }
+function mpChatBox() {
+  const el = $('chatlast'); if (!el) return;
+  if (!MP.open) { el.textContent = 'मल्टीप्लेयर में चैट यहाँ दिखेगी'; return; }
+  const esc = s => String(s).replace(/</g, '&lt;');
+  const last = MP.chat.slice(-2);
+  el.innerHTML = last.length ? last.map(([n, t]) => '<div><b style="color:#38bdf8">' + esc(n) + ':</b> ' + esc(t) + '</div>').join('') : '<i>अभी कोई संदेश नहीं</i>';
+}
 function mpChatRefresh() {
+  mpChatBox();
   const log = $('mplog'); if (!log) return;
   log.innerHTML = MP.chat.map(([n, t]) => '<div><b style="color:#1d4ed8">' + n.replace(/</g, '&lt;') + ':</b> ' + t.replace(/</g, '&lt;') + '</div>').join('') || '<i>अभी कोई संदेश नहीं।</i>';
 }

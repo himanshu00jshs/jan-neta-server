@@ -68,12 +68,28 @@ button:disabled{opacity:.45}
 #hexit{left:67%;top:85.5%;width:27%;height:8.5%}
 #mpb{display:none}
 #hmp{position:absolute;left:14px;bottom:14px;z-index:2;font-size:15px;padding:10px 16px;background:rgba(8,14,28,.85);color:#fff;border:1px solid #fff6;border-radius:999px;cursor:pointer}
+#chatbox{position:fixed;left:12px;bottom:150px;width:min(240px,60vw);box-sizing:border-box;padding:6px 10px;z-index:3;font-size:12px;cursor:pointer;background:rgba(8,14,28,.8);border:1px solid #fff2;border-radius:12px}
+#chatbox .ch{display:flex;justify-content:space-between;font-size:11px;color:#94a3b8}
+#chatlast{margin-top:3px;line-height:1.4;max-height:44px;overflow:hidden;color:#e2e8f0}
 #mpbadge{position:fixed;top:76px;right:12px;padding:5px 10px;font-size:12px;z-index:2;cursor:pointer;color:#bbf7d0;display:none;background:rgba(8,14,28,.82);border-radius:12px;border:1px solid #86efac55}
 #hmenu{position:absolute;left:2%;bottom:2%;display:flex;gap:8px;flex-wrap:wrap}
 .pill{background:rgba(8,14,28,.82);color:#fff;border:1px solid #fff5;border-radius:999px;padding:8px 14px;font-size:14px;width:auto;margin:0;cursor:pointer}
 /* सीधा फ़ोन: घुमाने को कहें */
 #rot{display:none;position:fixed;inset:0;z-index:20;background:#0b1220;align-items:center;justify-content:center;text-align:center;font-size:18px;padding:24px;box-sizing:border-box}
-@media (orientation:portrait){#rot{display:flex}}
+/* पोर्ट्रेट (सीधा फ़ोन): ऊपर की पट्टी दो पंक्तियों में, नीचे बटन जॉयस्टिक के ऊपर */
+@media (orientation:portrait){
+#top{flex-wrap:wrap}
+#mini{width:56px;height:56px}
+#card{order:3;flex:1;min-width:0;max-width:none}
+#chips{order:5;flex:none;flex-basis:100%}
+#goalpill{top:140px;left:12px}
+#toast{top:182px;left:12px;right:12px}
+#mpbadge{top:140px;right:12px}
+#btns{left:50%;bottom:206px;transform:translateX(-50%);gap:8px}
+#act{width:150px}
+#carb,#jump{width:96px}
+#speed{bottom:244px}
+}
 #load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:#0b1220 url(img/loading_v6.jpg) center top/cover no-repeat;font-size:17px;z-index:9;text-align:center;padding:0 0 9vh;box-sizing:border-box}
 #load::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,#0b1220 92%)}
 #load>*{position:relative}
@@ -127,6 +143,7 @@ button:disabled{opacity:.45}
   </div>
 </div>
 <div id="mpbadge" class="glass" onclick="mpChatPanel()"></div>
+<div id="chatbox" class="glass" onclick="chatTap()"><div class="ch"><span>चैट · Chat</span><span>⌃</span></div><div id="chatlast">मल्टीप्लेयर में चैट यहाँ दिखेगी</div></div>
 <div id="rot"><div>📱 फ़ोन को आड़ा (landscape) करें<br><small style="color:#94a3b8">गेम ऐसे ही खेला जाता है।</small></div></div>
 <div id="load"><div id="ltxt">🇮🇳 3D दुनिया बन रही है…</div><div id="lbar"><i id="lfill"></i></div><div id="lpct">Loading… 0%</div></div>
 <script>
